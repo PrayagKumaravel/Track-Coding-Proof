@@ -5,7 +5,7 @@ class Solution {
         for(int i=0;i<board.length;i++){
             for(int j=0;j<board[i].length;j++){
                 if(board[i][j]==word.charAt(0)){
-                    if(dfs(board,word,i,j,new StringBuilder(),0)){
+                    if(dfs(board,word,i,j,0)){
                         return true;
                     }
                 }
@@ -13,12 +13,9 @@ class Solution {
         }
         return false;
     }
-    public boolean dfs(char[][] board,String word,int i,int j,StringBuilder temp,int index){
-        if(word.equals(temp.toString())){
+    public boolean dfs(char[][] board,String word,int i,int j,int index){
+        if(index==word.length()){
             return true;
-        }
-        if(index>=word.length()){
-            return false;
         }
         if(i<0 || i>=board.length || j<0 || j>=board[i].length){
             return false;
@@ -26,27 +23,24 @@ class Solution {
         if(board[i][j]=='.'){
             return false;
         }
-        if(word.charAt(index)!=board[i][j]){
+        if(board[i][j]!=word.charAt(index)){
             return false;
         }
-        temp.append(board[i][j]);
-        //make visited
-        char original=board[i][j];
+        char x=board[i][j];
         board[i][j]='.';
-        if(dfs(board,word,i+1,j,temp,index+1)){
+        if(dfs(board,word,i+1,j,index+1)){
             return true;
         }
-        if(dfs(board,word,i,j-1,temp,index+1)){
+        if(dfs(board,word,i,j-1,index+1)){
             return true;
         }
-        if(dfs(board,word,i-1,j,temp,index+1)){
+        if(dfs(board,word,i-1,j,index+1)){
             return true;
         }
-        if(dfs(board,word,i,j+1,temp,index+1)){
+        if(dfs(board,word,i,j+1,index+1)){
             return true;
         }
-        board[i][j]=original;
-        temp.deleteCharAt(temp.length()-1);
+        board[i][j]=x;
         return false;
     }
 }
