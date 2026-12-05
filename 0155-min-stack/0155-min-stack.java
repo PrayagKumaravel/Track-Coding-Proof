@@ -1,39 +1,37 @@
-class Pair{
-    int x;
-    int min;
-    public Pair(int x,int min){
-        this.x=x;
-        this.min=min;
-    }
-}
 class MinStack {
-    Stack<Pair> pr;
+    //concept-> storing min everytime along ewith it(elemnt)
+    class Pair{
+        int data;
+        int min;
+        public Pair(int data,int prev_min){
+            this.data=data;
+            this.min=Math.min(data,prev_min);//since new data can be minimum if this is less han p[rev minimum]
+        }
+    }
+    Stack<Pair> pr=new Stack<>();
     public MinStack() {
-        pr=new Stack<>();
+        
     }
     
-    public void push(int value) {
-        pr.push(new Pair(value,Math.min(getMin(),value)));
+    public void push(int val) {
+        if(pr.isEmpty()){
+            pr.push(new Pair(val,val));
+            return;
+        }
+        //since already some minimum exist-> now x pushed vcan be new miniumum,
+        //so send prev_min to identitfy whetehr x van be minimum
+        pr.push(new Pair(val,pr.peek().min));
     }
     
     public void pop() {
-        if(pr.isEmpty()){
-            return;
-        }
         pr.pop();
     }
     
     public int top() {
-        if(pr.isEmpty()){
-            return -1;
-        }
-        return pr.peek().x;
+        return pr.peek().data;
     }
     
     public int getMin() {
-        if(pr.isEmpty()){
-            return Integer.MAX_VALUE;
-        }
         return pr.peek().min;
     }
 }
@@ -41,7 +39,7 @@ class MinStack {
 /**
  * Your MinStack object will be instantiated and called as such:
  * MinStack obj = new MinStack();
- * obj.push(value);
+ * obj.push(val);
  * obj.pop();
  * int param_3 = obj.top();
  * int param_4 = obj.getMin();
