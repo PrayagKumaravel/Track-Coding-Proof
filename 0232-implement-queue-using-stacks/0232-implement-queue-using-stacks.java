@@ -1,4 +1,5 @@
 class MyQueue {
+    //costiler push
     Stack<Integer> pr=new Stack<>();
     Stack<Integer> hr=new Stack<>();
     public MyQueue() {
