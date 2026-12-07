@@ -1,19 +1,16 @@
 class Solution {
     public int numberOfSubstrings(String s) {
-        int[] hash={-1,-1,-1};
-        //track recent index always
-        //count increases min(occurence index)+1
         int ans=0;
-        int count=0;
+        int[] hash={-1,-1,-1};
         for(int right=0;right<s.length();right++){
             char ch=s.charAt(right);
-            if(hash[ch-'a']==-1){
-                count++;
-            }
             hash[ch-'a']=right;
-            if(count==3){
-                ans+=Math.min(Math.min(hash[0],hash[1]),hash[2])+1;
-            }
+            ans+=Math.min(Math.min(hash[0],hash[1]),hash[2])+1; // why till now i have seen til right..so if all a,b,c is found then possible substirng are 0 to right etc till min(a,b,c,) index to right..which is min(a,b,c,)+1 subarrays.....always update the index becuase the number of subarrays depends on it
+
+            //example abca ans is 3..initla a 0 b 1 c 2
+            //ans=0+1
+            //now right goes to 3rd index a changes to 3..so a 3 b 1 c 2 
+            //ans=0+1+2, so its better to update itheinex everytime
         }
         return ans;
     }
