@@ -3,99 +3,82 @@ class Node{
     int key;
     Node prev;
     Node next;
-    public Node(int val,int key){
-        this.val=val;
+    public Node(int key,int val){
         this.key=key;
+        this.val=val;
     }
 }
+//head to tai l-> most to leat
 class LRUCache {
-    //use hashmap for fast retrival -> get in O(1)
-    //use dll also..idea is -> from head to tail -> most recent to least recent
-    //so when a opr is perfomred, add that node to head...
-    //on capacity exceeds delete tail since its least recent
-    //main idea : most recent at head leat recetn at tail
-    //use hashmap to stopre nodes for fast retrival,
-    //dll is apt since to dlete tail i need to be at tail -1...so haev tail pointer admve it o prev is best and 1 complecity
-    HashMap<Integer,Node> pr=new HashMap<>();
     Node head=null;
     Node tail=null;
+    HashMap<Integer,Node> pr=new HashMap<>();
     int n;
     public LRUCache(int capacity) {
         this.n=capacity;
     }
     
     public int get(int key) {
-        if(pr.get(key)!=null){
-            changeLink(pr.get(key));
-            makeitasHead(pr.get(key));
-            return pr.get(key).val;
+        Node temp=pr.get(key);
+        if(temp!=null){
+            changelinkandhead(temp);
+            return temp.val;
         }
         return -1;
     }
-    
+    //put incoming at front since its most recent
     public void put(int key, int value) {
-        if(pr.get(key)!=null){
-            Node temp=pr.get(key);
-            changeLink(temp);
-            makeitasHead(temp);
+        Node temp=pr.get(key);
+        if(temp!=null){
+            //already exits
+            //change value-> change link -> make it as head
             temp.val=value;
+            changelinkandhead(temp);
         }
         else{
-            if(pr.size()==n){
-                deleteTail();
-                
+            //dosnt exits already
+            //capacity reached
+            if(n==pr.size()){
+                deletetail();
             }
-            Node temp=new Node(value,key);
-                makeitasHead(temp);
-                pr.put(key,temp);
+            temp=new Node(key,value);
+            changelinkandhead(temp);
         }
+        pr.put(key,temp);
     }
-    public Node makeitasHead(Node temp){
-        if(temp==head){
-            head=temp;
-            return temp;
+    public void changelinkandhead(Node temp){
+        if(head==temp){
+            return;//since no need to change head
         }
         if(head==null){
             head=temp;
             tail=temp;
-            return head;
+            return;
         }
         if(temp==tail){
             tail=tail.prev;
-            tail.next=null;
-            temp.prev=null;
+        }
+        Node prevNode=temp.prev;
+        Node nextNode=temp.next;
+        if(prevNode!=null){
+            prevNode.next=nextNode;
+        }
+        if(nextNode!=null){
+            nextNode.prev=prevNode;
         }
         temp.next=head;
+        temp.prev=null;
         head.prev=temp;
         head=temp;
-        return head;
     }
-    public Node changeLink(Node temp){
-        if(temp==head){
-            return temp;
+    public void deletetail(){
+        pr.remove(tail.key);//delet curr tail from map
+        if(tail==head){
+            head=tail=null;
+            return;
         }
-        if(temp==tail){
-            tail=temp.prev;
-            temp.prev=null;
-            tail.next=null;
-            return temp;
-        }
-        temp.prev.next=temp.next;
-        temp.next.prev=temp.prev;
-        temp.next=null;
-        temp.prev=null;
-        return temp;
-    }
-    public Node deleteTail(){
-        pr.remove(tail.key);
         tail=tail.prev;
-        if(tail!=null){
-            tail.next=null;
-        }
-        else{
-            head=null;
-        }
-        return tail;
+        tail.next=null;
     }
 }
 
