@@ -13,12 +13,12 @@ class Solution {
         }
         max=Math.max(max,sum);
         int top=k-1;
-        int bottom=cardPoints.length;
+        int bottom=cardPoints.length-1;
         while(top>=0){
             sum-=cardPoints[top];
+            sum+=cardPoints[bottom];
             top--;
             bottom--;
-            sum+=cardPoints[bottom];
             max=Math.max(max,sum);
         }
         return max;
