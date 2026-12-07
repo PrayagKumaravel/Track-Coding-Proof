@@ -1,67 +1,101 @@
-class Pair{
-    int key;
+class Node{
     int val;
-    int time;
-    public Pair(int key,int val,int time){
-        this.key=key;
+    int key;
+    Node prev;
+    Node next;
+    public Node(int val,int key){
         this.val=val;
-        this.time=time;
+        this.key=key;
     }
 }
 class LRUCache {
-    //brute
-    int count=0;
-    int size=0;
-    int k=0;
-    Pair[] arr;
+    //use hashmap for fast retrival -> get in O(1)
+    //use dll also..idea is -> from head to tail -> most recent to least recent
+    //so when a opr is perfomred, add that node to head...
+    //on capacity exceeds delete tail since its least recent
+    //main idea : most recent at head leat recetn at tail
+    //use hashmap to stopre nodes for fast retrival,
+    //dll is apt since to dlete tail i need to be at tail -1...so haev tail pointer admve it o prev is best and 1 complecity
+    HashMap<Integer,Node> pr=new HashMap<>();
+    Node head=null;
+    Node tail=null;
+    int n;
     public LRUCache(int capacity) {
-        arr=new Pair[capacity];
+        this.n=capacity;
     }
     
     public int get(int key) {
-        
-        for(int i=0;i<arr.length;i++){
-            Pair curr=arr[i];
-            if(curr==null){
-                continue;
-            }
-            if(curr.key==key){
-                count++;
-                curr.time=count;
-                return curr.val;
-            }
+        if(pr.get(key)!=null){
+            changeLink(pr.get(key));
+            makeitasHead(pr.get(key));
+            return pr.get(key).val;
         }
         return -1;
     }
     
     public void put(int key, int value) {
-        int min=Integer.MAX_VALUE;
-        int index=-1;
-        for(int i=0;i<arr.length;i++){
-            Pair curr=arr[i];
-            if(curr==null){
-                continue;
-            }
-            if(curr.key==key){
-                count++;
-                curr.time=count;
-                curr.val=value;
-                return;
-            }
-            if(curr.time<min){
-                min=curr.time;
-                index=i;
-            }
+        if(pr.get(key)!=null){
+            Node temp=pr.get(key);
+            changeLink(temp);
+            makeitasHead(temp);
+            temp.val=value;
         }
-        if(size==arr.length){
-            count++;
-            arr[index]=new Pair(key,value,count);
-            return;
+        else{
+            if(pr.size()==n){
+                deleteTail();
+                
+            }
+            Node temp=new Node(value,key);
+                makeitasHead(temp);
+                pr.put(key,temp);
         }
-        count++;
-        size++;
-        arr[k]=new Pair(key,value,count);
-        k++;
+    }
+    public Node makeitasHead(Node temp){
+        if(temp==head){
+            head=temp;
+            return temp;
+        }
+        if(head==null){
+            head=temp;
+            tail=temp;
+            return head;
+        }
+        if(temp==tail){
+            tail=tail.prev;
+            tail.next=null;
+            temp.prev=null;
+        }
+        temp.next=head;
+        head.prev=temp;
+        head=temp;
+        return head;
+    }
+    public Node changeLink(Node temp){
+        if(temp==head){
+            return temp;
+        }
+        if(temp==tail){
+            tail=temp.prev;
+            temp.prev=null;
+            tail.next=null;
+            return temp;
+        }
+        temp.prev.next=temp.next;
+        temp.next.prev=temp.prev;
+        temp.next=null;
+        temp.prev=null;
+        return temp;
+    }
+    public Node deleteTail(){
+        pr.remove(tail.key);
+        tail=tail.prev;
+        if(tail!=null){
+            tail.next=null;
+        }
+        else{
+            head=null;
+        }
+        return tail;
     }
 }
 
