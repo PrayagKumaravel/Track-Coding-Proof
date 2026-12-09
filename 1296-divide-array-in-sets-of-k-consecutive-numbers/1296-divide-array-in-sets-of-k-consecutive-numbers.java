@@ -26,14 +26,14 @@ class Solution {
             pr.offer(new Pair(x,hr.get(x)));
         }
         int count=0;
-        int prev=pr.peek().val-1;//inital prev for 0th element comparesion..since it must be true, im taking oth element and -1 is prev
+        int prev=0;//inital prev for 0th element comparesion..since it must be true, im taking oth element and -1 is prev
         while(!pr.isEmpty()){
             count++;
             Pair curr=pr.poll();
             if(curr.freq-1>0){
                 used.offer(new Pair(curr.val,curr.freq-1));
             }
-            if(curr.val-1!=prev){
+            if(count!=1 && curr.val-1!=prev){
                 return false;
             }
             if(count==k){
@@ -43,13 +43,8 @@ class Solution {
                 while(!used.isEmpty()){
                     pr.offer(used.poll());
                 }
-                if(!pr.isEmpty()){
-                    prev=pr.peek().val-1;//since for new group the 0th elemnt shuld pass prev checking test, im assuming prev as 0th -1 so that ,0th can pass the prev consectuve checktest
-                }
             }
-            else{
-                prev=curr.val;
-            }
+            prev=curr.val;
         }
         return count==0;
     }
