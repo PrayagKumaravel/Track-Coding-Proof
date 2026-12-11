@@ -6,19 +6,21 @@ class Pair{
         this.time=time;
     }
 }
+//user -> followings 
+//user -> his data
 class Twitter {
+    HashMap<Integer,List<Integer>> pr;
     HashMap<Integer,PriorityQueue<Pair>> data;
-    HashMap<Integer,List<Integer>> pr; 
     int time=0;
     public Twitter() {
-        data=new HashMap<>();
         pr=new HashMap<>();
+        data=new HashMap<>();
     }
     
     public void postTweet(int userId, int tweetId) {
         PriorityQueue<Pair> pq=new PriorityQueue<>((a,b)->Integer.compare(a.time,b.time));
         if(data.containsKey(userId)){
-            pq=data.get(userId);
+            pq=new PriorityQueue<>(data.get(userId));
         }
         if(pq.size()<10){
             pq.offer(new Pair(tweetId,time));
@@ -29,31 +31,34 @@ class Twitter {
                 pq.offer(new Pair(tweetId,time));
             }
         }
-        data.put(userId,pq);
+        data.put(userId,pq);//after changig data , say user ifd -> new data
         time++;
     }
     
     public List<Integer> getNewsFeed(int userId) {
+        //his and his followings
+        PriorityQueue<Pair> pq=new PriorityQueue<>((a,b)->Integer.compare(a.time,b.time));
         List<Integer> ans=new ArrayList<>();
-        PriorityQueue<Pair> pq=data.containsKey(userId)?new PriorityQueue<>(data.get(userId)):new PriorityQueue<>((a,b)->Integer.compare(a.time,b.time));
-        if(pr.containsKey(userId)){
-        for(Integer x:pr.get(userId)){
-
-            //taken follwings-> if there data is not availble they wonbe in data hashm,ap..if not skip them
-            if(!data.containsKey(x)){
-                continue;
-            }
-            PriorityQueue<Pair> hq=new PriorityQueue<>(data.get(x));
-            while(!hq.isEmpty()){
-                if(pq.size()<10){
-                    pq.offer(hq.poll());
-                }
-                else{
-                    pq.offer(hq.poll());
-                    pq.poll();
-                }
-            }
+        if(data.containsKey(userId)){//if hisdata is present
+            pq=new PriorityQueue<>(data.get(userId));
         }
+        if(pr.containsKey(userId)){//if followeings rae there
+            for(int x:pr.get(userId)){
+                if(!data.containsKey(x)){
+                    continue;
+                }
+                PriorityQueue<Pair> hq=new PriorityQueue<>(data.get(x));
+                while(!hq.isEmpty()){
+                    Pair curr=hq.poll();
+                    if(pq.size()<10){
+                        pq.offer(curr);
+                    }
+                    else if(curr.time>pq.peek().time){
+                        pq.poll();
+                        pq.offer(curr);
+                    }
+                }
+            }
         }
         while(!pq.isEmpty()){
             ans.add(pq.poll().id);
@@ -66,32 +71,29 @@ class Twitter {
         if(followerId==followeeId){
             return;
         }
-        List<Integer> list=new ArrayList<>();
+        List<Integer> followings=new ArrayList<>();
         if(pr.containsKey(followerId)){
-            list=pr.get(followerId);
+            followings=pr.get(followerId);
         }
-        if(list.contains(followeeId)){
-            return;
+        if(!followings.contains(followeeId)){
+            followings.add(followeeId);
         }
-        list.add(followeeId);
-        pr.put(followerId,list);
+        pr.put(followerId,followings);
     }
     
     public void unfollow(int followerId, int followeeId) {
-        if(followerId==followeeId){
-            return;
-        }
         if(!pr.containsKey(followerId)){
             return;
         }
-        List<Integer> list=pr.get(followerId);
-        for(int i=0;i<list.size();i++){
-            if(list.get(i).equals(followeeId)){
-                list.set(i,list.get(list.size()-1));
-                list.remove(list.size()-1);
+        List<Integer> followings=pr.get(followerId);
+        for(int i=0;i<followings.size();i++){
+            if(followings.get(i)==followeeId){
+                followings.set(i,followings.get(followings.size()-1));
+                followings.remove(followings.size()-1);
                 return;
             }
         }
+        pr.put(followerId,followings);
     }
 }
 
