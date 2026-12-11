@@ -15,7 +15,7 @@ class MedianFinder {
         if(left.size()==right.size()){
             if(num>left.peek()){
                 right.offer(num);
-                left.offer(right.poll());
+                //left.offer(right.poll());
             }
             else{
                 left.offer(num);
@@ -30,13 +30,22 @@ class MedianFinder {
                 right.offer(num);
             }
         }
+        else{
+            if(num<=right.peek()){
+                left.offer(num);
+            }
+            else{
+                right.offer(num);
+                left.offer(right.poll());
+            }
+        }
     }
     
     public double findMedian() {
         if(left.size()==right.size()){
             return (double)((double)((left.peek()+right.peek())))/2;
         }
-        return (double)left.peek();
+        return left.size()>right.size()?(double)left.peek():(double)right.peek();
     }
 }
 
