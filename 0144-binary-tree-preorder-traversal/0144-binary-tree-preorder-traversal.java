@@ -15,16 +15,21 @@
  */
 class Solution {
     public List<Integer> preorderTraversal(TreeNode root) {
-        List<Integer> pr=new ArrayList<>();
-        dfs(root,pr);
-        return pr;
-    }
-    public void dfs(TreeNode root,List<Integer> pr){
-        if(root==null){
-            return;
+        Stack<TreeNode> pr=new Stack<>();
+        if(root!=null){
+            pr.push(root);
         }
-        pr.add(root.val);
-        dfs(root.left,pr);
-        dfs(root.right,pr);
+        List<Integer> ans=new ArrayList<>();
+        while(!pr.isEmpty()){
+            TreeNode curr=pr.pop();
+            ans.add(curr.val);
+            if(curr.right!=null){
+                pr.push(curr.right);
+            }
+            if(curr.left!=null){
+                pr.push(curr.left);
+            }
+        }
+        return ans;
     }
 }
