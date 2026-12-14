@@ -23,14 +23,14 @@ class Solution {
         boolean flag=false;
         while(!q.isEmpty()){
             int n=q.size();
-            List<Integer> temp=new ArrayList<>();
+            Integer[] arr=new Integer[n];
             for(int i=0;i<n;i++){
                 TreeNode curr=q.poll();
                 if(flag){
-                    temp.add(0,curr.val);
+                    arr[n-i-1]=curr.val;
                 }
                 else{
-                    temp.add(curr.val);
+                    arr[i]=curr.val;
                 }
                 if(curr.left!=null){
                     q.offer(curr.left);
@@ -39,7 +39,7 @@ class Solution {
                     q.offer(curr.right);
                 }
             }
-            ans.add(temp);
+            ans.add(Arrays.asList(arr));
             if(flag){
                 flag=false;
             }
