@@ -15,16 +15,17 @@
  */
 class Solution {
     public List<Integer> inorderTraversal(TreeNode root) {
-        List<Integer> pr=new ArrayList<>();
-        dfs(root,pr);
-        return pr;
-    }
-    public void dfs(TreeNode root,List<Integer> pr){
-        if(root==null){
-            return;
+        Stack<TreeNode> pr=new Stack<>();
+        List<Integer> ans=new ArrayList<>();
+        while(!pr.isEmpty() || root!=null){
+            while(root!=null){
+                pr.push(root);
+                root=root.left;
+            }
+            root=pr.pop();
+            ans.add(root.val);
+            root=root.right;//go deep left, take root, go one step right...then sgain go deepleft from that point..which is through loopings
         }
-        dfs(root.left,pr);
-        pr.add(root.val);
-        dfs(root.right,pr);
+        return ans;
     }
 }
