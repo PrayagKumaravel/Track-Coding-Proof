@@ -9,14 +9,15 @@
  */
 class Solution {
     public List<Integer> distanceK(TreeNode root, TreeNode target, int k) {
+        HashMap<TreeNode,TreeNode> pr=new HashMap<>();
+        buildup(root,target,pr);
         List<Integer> ans=new ArrayList<>();
         dfs(target,ans,k);
-        HashMap<TreeNode,TreeNode> pr=new HashMap<>();
-        findparent(root,target,pr);
         TreeNode child=target;
+        //try going up and explore other end
         while(child!=root){
             TreeNode parent=pr.get(child);
-            k--;
+            k--;//what if this k goes 0
             if(k==0){
                 ans.add(parent.val);
                 break;
@@ -31,6 +32,24 @@ class Solution {
         }
         return ans;
     }
+    public void buildup(TreeNode root,TreeNode target,HashMap<TreeNode,TreeNode> pr){
+        if(root==null){
+            return;
+        }
+        if(root==target){
+            return;
+        }
+        TreeNode left=root.left;
+        TreeNode right=root.right;
+        if(left!=null){
+            pr.put(left,root);
+        }
+        if(right!=null){
+            pr.put(right,root);
+        }
+        buildup(root.left,target,pr);
+        buildup(root.right,target,pr);
+    }
     public void dfs(TreeNode root,List<Integer> ans,int k){
         if(root==null){
             return;
@@ -41,23 +60,5 @@ class Solution {
         }
         dfs(root.left,ans,k-1);
         dfs(root.right,ans,k-1);
-    }
-    public void findparent(TreeNode root,TreeNode target,HashMap<TreeNode,TreeNode> pr){
-        if(root==null){
-            return;
-        }
-        if(target==root){
-            return;
-        }
-        TreeNode left=root.left!=null?root.left:null;
-        TreeNode right=root.right!=null?root.right:null;
-        if(left!=null){
-            pr.put(left,root);
-        }
-        if(right!=null){
-            pr.put(right,root);
-        }
-        findparent(root.left,target,pr);
-        findparent(root.right,target,pr);
     }
 }
