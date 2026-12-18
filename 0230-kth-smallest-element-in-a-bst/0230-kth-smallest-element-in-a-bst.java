@@ -14,23 +14,25 @@
  * }
  */
 class Solution {
-    int j;
+    Stack<TreeNode> pr=new Stack<>();
     public int kthSmallest(TreeNode root, int k) {
-        j=k;
-        return finder(root).val;
+        TreeNode ans=null;
+        while(k>0){
+            ans=next(root);
+            root=ans.right;
+            k--;
+        }
+        return ans.val;
+        
     }
-    public TreeNode finder(TreeNode root){
-        if(root==null){
+    public TreeNode next(TreeNode root){
+        if(root==null && pr.isEmpty()){
             return null;
         }
-        TreeNode left=finder(root.left);
-        if(left!=null){
-            return left;
+        while(root!=null){
+            pr.push(root);
+            root=root.left;
         }
-        j--;
-        if(j==0){
-            return root;
-        }
-        return finder(root.right);
+        return pr.pop();
     }
 }
