@@ -15,18 +15,22 @@
  */
 class Solution {
     public List<Integer> inorderTraversal(TreeNode root) {
-        Stack<TreeNode> st=new Stack<>();
         List<Integer> ans=new ArrayList<>();
-        TreeNode curr=root;
-        while(curr!=null || !st.isEmpty()){
-            while(curr!=null){
-                st.push(curr);
-                curr=curr.left;
+        while(root!=null){
+            if(root.left==null){
+                ans.add(root.val);
+                root=root.right;
             }
-
-            curr=st.pop();
-            ans.add(curr.val);
-            curr=curr.right;
+            else{
+                TreeNode left=root.left;
+                while(left.right!=null){
+                    left=left.right;
+                }
+                left.right=root;
+                TreeNode temp=root.left;
+                root.left=null;
+                root=temp;
+            }
         }
         return ans;
     }
