@@ -1,44 +1,35 @@
 class Solution {
     public List<Integer> eventualSafeNodes(int[][] graph) {
         boolean[] visited=new boolean[graph.length];
-        int[] path=new int[graph.length];
-        int[] notsafe=new int[graph.length];
-        List<Integer> ans=new ArrayList<>();
+        boolean[] path=new boolean[graph.length];
         for(int i=0;i<graph.length;i++){
             if(!visited[i]){
-                dfs(i,graph,path,visited,notsafe);
+                dfs(i,graph,visited,path);
             }
         }
-        for(int i=0;i<notsafe.length;i++){
-            if(notsafe[i]==0){
+        List<Integer> ans=new ArrayList<>();
+        for(int i=0;i<graph.length;i++){
+            if(!path[i]){
                 ans.add(i);
             }
         }
         return ans;
     }
-    public boolean dfs(int v,int[][] graph,int[] path,boolean[] visited,int[] notsafe){
+    public boolean dfs(int v,int[][] graph,boolean[] visited,boolean[] pathvisited){
         visited[v]=true;
-        boolean flag=false;
-        path[v]=1;
+        pathvisited[v]=true;
         for(int i=0;i<graph[v].length;i++){
-            if(!visited[graph[v][i]]){
-                boolean curr=dfs(graph[v][i],graph,path,visited,notsafe);
-                flag|=curr;
-                if(curr){
-                    notsafe[v]=1;
+            int neighbor=graph[v][i];
+            if(!visited[neighbor]){
+                if(dfs(neighbor,graph,visited,pathvisited)){
+                    return true;
                 }
             }
-            //visited and in samepath -> then ycle..if not not a cyale 
-            else if(path[graph[v][i]]==1){
-                notsafe[v]=1;
-                flag|=true;
-            }
-            else if(notsafe[graph[v][i]]==1){
-                flag|=true;
-                notsafe[v]=1;
+            else if(pathvisited[neighbor]){
+                return true;
             }
         }
-        path[v]=0;
-        return flag;
+        pathvisited[v]=false;
+        return false;
     }
 }
