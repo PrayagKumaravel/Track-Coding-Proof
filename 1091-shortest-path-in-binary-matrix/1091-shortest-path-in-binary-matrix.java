@@ -10,78 +10,33 @@ class Pair{
 }
 class Solution {
     public int shortestPathBinaryMatrix(int[][] grid) {
+           //bfs
         Queue<Pair> q=new LinkedList<>();
-        boolean[][] visited=new boolean[grid.length][grid.length];
         int n=grid.length;
-        if(grid[n-1][n-1]==1){
+        if(grid[0][0]==1 || grid[n-1][n-1]==1){
             return -1;
         }
-        if(grid[0][0]==0){
-            q.offer(new Pair(0,0,1));
-            visited[0][0]=true;
-        }
+        q.offer(new Pair(0,0,1));
+        boolean[][] visited=new boolean[n][n];
+        int[] r={-1,-1,-1,0,1,1,1,0};
+        int[] c={-1,0,1,1,1,0,-1,-1};
         while(!q.isEmpty()){
             Pair curr=q.poll();
-            int dis=curr.dis;
             int i=curr.i;
             int j=curr.j;
-            if(i==grid.length-1 && j==grid.length-1){
+            int dis=curr.dis;
+            if(i==n-1 && j==n-1){
                 return dis;
             }
-            if(i-1>=0){
-                if(j-1>=0 && grid[i-1][j-1]==0 && !visited[i-1][j-1]){
-                    q.offer(new Pair(i-1,j-1,dis+1));
-                    visited[i-1][j-1]=true;
-                }
-                if(grid[i-1][j]==0 && !visited[i-1][j]){
-                    q.offer(new Pair(i-1,j,dis+1));
-                    visited[i-1][j]=true;
-                }
-                if(j+1<grid.length && grid[i-1][j+1]==0 && !visited[i-1][j+1]){
-                    q.offer(new Pair(i-1,j+1,dis+1));
-                    visited[i-1][j+1]=true;
-                }
-            }
-            if(j+1<grid.length){
-                if(i-1>=0 && grid[i-1][j+1]==0 && !visited[i-1][j+1]){
-                    q.offer(new Pair(i-1,j+1,dis+1));
-                    visited[i-1][j+1]=true;
-                }
-                if(grid[i][j+1]==0 && !visited[i][j+1]){
-                    q.offer(new Pair(i,j+1,dis+1));
-                    visited[i][j+1]=true;
-                }
-                if(i+1<grid.length && grid[i+1][j+1]==0 && !visited[i+1][j+1]){
-                    q.offer(new Pair(i+1,j+1,dis+1));
-                    visited[i+1][j+1]=true;
-                }
-            }
-            if(i+1<grid.length){
-                if(j-1>=0 && grid[i+1][j-1]==0 && !visited[i+1][j-1]){
-                    q.offer(new Pair(i+1,j-1,dis+1));
-                    visited[i+1][j-1]=true;
-                }
-                if(grid[i+1][j]==0 && !visited[i+1][j]){
-                    q.offer(new Pair(i+1,j,dis+1));
-                    visited[i+1][j]=true;
-                }
-                if(j+1<grid.length && grid[i+1][j+1]==0 && !visited[i+1][j+1]){
-                    q.offer(new Pair(i+1,j+1,dis+1));
-                    visited[i+1][j+1]=true;
-                }
-            }
-            if(j-1>=0){
-                if(i-1>=0 && grid[i-1][j-1]==0 && !visited[i-1][j-1]){
-                    q.offer(new Pair(i-1,j-1,dis+1));
-                    visited[i-1][j-1]=true;
-                }
-                if(grid[i][j-1]==0 && !visited[i][j-1]){
-                    q.offer(new Pair(i,j-1,dis+1));
-                    visited[i][j-1]=true;
-                }
-                if(i+1<grid.length && grid[i+1][j-1]==0 && !visited[i+1][j-1]){
-                    q.offer(new Pair(i+1,j-1,dis+1));
-                    visited[i+1][j-1]=true;
+            for(int k=0;k<8;k++){
+                int row=i+r[k];
+                int col=j+c[k];
+                if(row>=0 && row<n && col>=0 && col<n && !visited[row][col] && grid[row][col]==0){
+                    if(row==n-1 && col==n-1){
+                        return dis+1;
+                    }
+                    q.offer(new Pair(row,col,dis+1));
+                    visited[row][col]=true;
                 }
             }
         }
